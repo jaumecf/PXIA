@@ -485,160 +485,172 @@ public class FlockingAgent : MonoBehaviour
                 </div>
             </section>
 
-            <!-- SECCIÓ 3: PATHFINDING - ALGORISME A* DES DE ZERO -->
+            <!-- SECCIÓ 3: PATHFINDING - ALGORISME A* VISUAL I GUIAT -->
             <section id="sec-3" class="space-y-6">
                 <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
                     <span class="bg-emerald-600 text-white w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm">3</span>
-                    <h2 class="text-2xl font-bold text-white">Pathfinding: L'Algorisme A* (A-Star) des de Zero</h2>
+                    <h2 class="text-2xl font-bold text-white">Pathfinding: Com pensa l'Algorisme A* (A-Star)</h2>
                 </div>
                 <p class="text-slate-300">
-                    Els <em>Steering Behaviors</em> fallen quan hi ha laberints o parets pel mig. Per trobar el camí més curt entre dos punts en un mapa discretitzat (graella o graf), l'estàndard de la indústria és l'algorisme <strong>A*</strong>, que combina el cost real recorregut amb una estimació heurística fins a la meta.
+                    Els <em>Steering Behaviors</em> fallen quan hi ha laberints o parets pel mig. Per trobar el camí més curt en un mapa dividit en caselles o nodes, l'estàndard de la indústria és <strong>A*</strong>. A diferència d'altres algorismes que exploren a cegues en totes direccions, A* té "intuïció": combina el camí ja recorregut amb una estimació de quant falta per arribar.
                 </p>
 
                 <!-- Fòrmula F = G + H -->
                 <div class="grid md:grid-cols-3 gap-4 text-xs">
                     <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-                        <strong class="text-emerald-400 block text-sm mb-1">G Cost (Cost Acumulat)</strong>
-                        Distància exacta recorreguda des del node d'inici fins al node actual (10 en ortogonal, 14 en diagonal).
+                        <strong class="text-emerald-400 block text-sm mb-1">G Cost (Passat / Real)</strong>
+                        Cost acumulat des de la casella d'inici fins a aquesta casella (<strong>10</strong> en moviment recte, <strong>14</strong> en diagonal).
                     </div>
                     <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-                        <strong class="text-amber-400 block text-sm mb-1">H Cost (Heurística)</strong>
-                        Estimació de la distància restant fins al node destí (Distància Manhattan o Diagonal/Octile).
+                        <strong class="text-amber-400 block text-sm mb-1">H Cost (Futur / Heurística)</strong>
+                        Estimació en línia recta (ignorant parets) des d'aquesta casella fins a la meta.
                     </div>
                     <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
                         <strong class="text-cyan-400 block text-sm mb-1">F Cost = G + H</strong>
-                        Prioritat total del node. A* sempre explora primer el node de la <strong>Open List</strong> amb el <code>F Cost</code> més baix.
+                        Puntuació total. A* sempre escull explorar primer la casella disponible amb el <strong>F Cost més baix</strong>.
                     </div>
                 </div>
 
+                <!-- EXEMPLE VISUAL INTERACTIU DE GRAELLA A* -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-table-cells text-emerald-400"></i> Exemple Visual de Càlcul: Com esquiva una paret?
+                        </h3>
+                        <span class="text-xs font-mono text-slate-400">Ortogonal = 10 | Diagonal = 14</span>
+                    </div>
+                    
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Observa el primer pas des de l'<strong>Inici (A)</strong> cap a la <strong>Meta (B)</strong>. L'agent avalua els veïns disponibles (<em>Open Set</em>): tot i que el node de la dreta té una <code>H</code> menor, té un <strong>Mur</strong>. Dels altres, tria la diagonal superior dreta perquè té el <code>F = 34</code> més baix!
+                    </p>
+
+                    <!-- Graella Visual 4x3 Corregida -->
+                    <div class="overflow-x-auto py-2">
+                        <div class="grid grid-cols-4 gap-2.5 min-w-[520px] max-w-2xl mx-auto font-mono text-xs">
+                            <!-- Fila 1 (Y = 2) -->
+                            <div class="bg-emerald-950/40 border border-emerald-500/40 rounded-lg p-2.5 flex flex-col justify-between h-20">
+                                <div class="flex justify-between text-[10px] text-slate-400"><span>G:10</span><span>H:30</span></div>
+                                <div class="text-center font-bold text-emerald-300 text-sm">F: 40</div>
+                                <div class="text-[10px] text-center text-emerald-500">Open Set</div>
+                            </div>
+                            <div class="bg-cyan-950/60 border-2 border-cyan-400 rounded-lg p-2.5 flex flex-col justify-between h-20 shadow-lg shadow-cyan-500/10">
+                                <div class="flex justify-between text-[10px] text-cyan-200"><span>G:14</span><span>H:20</span></div>
+                                <div class="text-center font-extrabold text-white text-sm">F: 34 ★</div>
+                                <div class="text-[10px] text-center text-cyan-300 font-bold">TRIAT (Menor F)</div>
+                            </div>
+                            <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-2.5 flex flex-col justify-between h-20 opacity-60">
+                                <div class="flex justify-between text-[10px] text-slate-500"><span>G:--</span><span>H:10</span></div>
+                                <div class="text-center text-slate-500">Sense explorar</div>
+                                <div class="text-[10px] text-center text-slate-600">(2, 2)</div>
+                            </div>
+                            <div class="bg-amber-950/50 border-2 border-amber-500 rounded-lg p-2.5 flex flex-col justify-between h-20">
+                                <div class="flex justify-between text-[10px] text-amber-300"><span>META</span><span>H:0</span></div>
+                                <div class="text-center font-extrabold text-amber-400 text-sm">DESTÍ (B)</div>
+                                <div class="text-[10px] text-center text-amber-300">(3, 2)</div>
+                            </div>
+
+                            <!-- Fila 2 (Y = 1) -->
+                            <div class="bg-blue-950/60 border-2 border-blue-500 rounded-lg p-2.5 flex flex-col justify-between h-20">
+                                <div class="flex justify-between text-[10px] text-blue-300"><span>G:0</span><span>H:--</span></div>
+                                <div class="text-center font-extrabold text-blue-400 text-sm">INICI (A)</div>
+                                <div class="text-[10px] text-center text-blue-300">Closed Set</div>
+                            </div>
+                            <div class="bg-red-950/40 border border-red-500/40 rounded-lg p-2.5 flex flex-col items-center justify-center h-20">
+                                <i class="fa-solid fa-ban text-red-400 text-lg mb-1"></i>
+                                <span class="font-bold text-red-300 text-[11px]">MUR (Obstacle)</span>
+                                <span class="text-[10px] text-red-400/70">No transitable</span>
+                            </div>
+                            <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-2.5 flex flex-col justify-between h-20 opacity-60">
+                                <div class="flex justify-between text-[10px] text-slate-500"><span>G:--</span><span>H:14</span></div>
+                                <div class="text-center text-slate-500">Sense explorar</div>
+                                <div class="text-[10px] text-center text-slate-600">(2, 1)</div>
+                            </div>
+                            <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-2.5 flex flex-col justify-between h-20 opacity-60">
+                                <div class="flex justify-between text-[10px] text-slate-500"><span>G:--</span><span>H:10</span></div>
+                                <div class="text-center text-slate-500">Sense explorar</div>
+                                <div class="text-[10px] text-center text-slate-600">(3, 1)</div>
+                            </div>
+
+                            <!-- Fila 3 (Y = 0) -->
+                            <div class="bg-emerald-950/40 border border-emerald-500/40 rounded-lg p-2.5 flex flex-col justify-between h-20">
+                                <div class="flex justify-between text-[10px] text-slate-400"><span>G:10</span><span>H:34</span></div>
+                                <div class="text-center font-bold text-emerald-300 text-sm">F: 44</div>
+                                <div class="text-[10px] text-center text-emerald-500">Open Set</div>
+                            </div>
+                            <div class="bg-emerald-950/40 border border-emerald-500/40 rounded-lg p-2.5 flex flex-col justify-between h-20">
+                                <div class="flex justify-between text-[10px] text-slate-400"><span>G:14</span><span>H:28</span></div>
+                                <div class="text-center font-bold text-emerald-300 text-sm">F: 42</div>
+                                <div class="text-[10px] text-center text-emerald-500">Open Set</div>
+                            </div>
+                            <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-2.5 flex flex-col justify-between h-20 opacity-60">
+                                <div class="flex justify-between text-[10px] text-slate-500"><span>G:--</span><span>H:22</span></div>
+                                <div class="text-center text-slate-500">Sense explorar</div>
+                                <div class="text-[10px] text-center text-slate-600">(2, 0)</div>
+                            </div>
+                            <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-2.5 flex flex-col justify-between h-20 opacity-60">
+                                <div class="flex justify-between text-[10px] text-slate-500"><span>G:--</span><span>H:20</span></div>
+                                <div class="text-center text-slate-500">Sense explorar</div>
+                                <div class="text-[10px] text-center text-slate-600">(3, 0)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EL BESSÓ DE L'ALGORISME (LÒGICA NETA) -->
                 <div class="space-y-3">
-                    <h3 class="text-lg font-bold text-white">Implementació Completa d'A* sobre Graella 2D en C#</h3>
-                    <pre><code class="language-csharp">using System.Collections.Generic;
-using UnityEngine;
-
-public class PathNode
+                    <h3 class="text-lg font-bold text-white">El "Bessó" de l'Algorisme: Lògica d'Avaluació de Nodes</h3>
+                    <p class="text-sm text-slate-300">
+                        Tota la intel·ligència d'A* es redueix a dues llistes (<code>openSet</code> amb les caselles pendents d'explorar i <code>closedSet</code> amb les ja descartades) i aquest bucle de decisió:
+                    </p>
+                    <pre><code class="language-csharp">// ESTRUCTURA CONCEPTUAL DEL BUCLE PRINCIPAL D'A*
+while (openSet.Count > 0)
 {
-    public Vector2Int gridPos;
-    public bool isWalkable;
-    public int gCost;
-    public int hCost;
-    public int FCost => gCost + hCost;
-    public PathNode parent;
+    // 1. Escollim el node pendent amb el FCost (G + H) més baix
+    PathNode current = GetLowestFCostNode(openSet);
 
-    public PathNode(Vector2Int pos, bool walkable)
+    openSet.Remove(current);
+    closedSet.Add(current);
+
+    // 2. Si hem arribat al destí, seguim els punters 'parent' cap enrere
+    if (current == targetNode)
+        return RetracePath(startNode, targetNode);
+
+    // 3. Avaluem cada veí transitable per actualitzar el seu cost
+    foreach (PathNode neighbor in GetWalkableNeighbors(current))
     {
-        gridPos = pos;
-        isWalkable = walkable;
-    }
-}
+        if (closedSet.Contains(neighbor)) continue;
 
-public class AStarPathfinder : MonoBehaviour
-{
-    public List<PathNode> FindPath(PathNode[,] grid, Vector2Int startPos, Vector2Int targetPos)
-    {
-        PathNode startNode = grid[startPos.x, startPos.y];
-        PathNode targetNode = grid[targetPos.x, targetPos.y];
+        // Nou cost = Cost acumulat fins ara + distància al veí + penalització del terreny (ex: fang)
+        int newGCost = current.gCost + GetDistance(current, neighbor) + neighbor.terrainPenalty;
 
-        List<PathNode> openSet = new List<PathNode> { startNode };
-        HashSet<PathNode> closedSet = new HashSet<PathNode>();
-
-        startNode.gCost = 0;
-        startNode.hCost = GetDistance(startNode, targetNode);
-
-        while (openSet.Count > 0)
+        if (newGCost < neighbor.gCost || !openSet.Contains(neighbor))
         {
-            // 1. Seleccionar el node amb menor FCost (i menor HCost en cas d'empat)
-            PathNode currentNode = openSet[0];
-            for (int i = 1; i < openSet.Count; i++)
-            {
-                if (openSet[i].FCost < currentNode.FCost ||
-                   (openSet[i].FCost == currentNode.FCost && openSet[i].hCost < currentNode.hCost))
-                {
-                    currentNode = openSet[i];
-                }
-            }
+            neighbor.gCost = newGCost;
+            neighbor.hCost = GetDistance(neighbor, targetNode); // Estimació fins a la meta
+            neighbor.parent = current;                          // Guardem d'on venim
 
-            openSet.Remove(currentNode);
-            closedSet.Add(currentNode);
-
-            // 2. Hem arribat al destí? Reconstruïm el camí
-            if (currentNode == targetNode)
-                return RetracePath(startNode, targetNode);
-
-            // 3. Avaluar tots els veïns transitable no visitats
-            foreach (PathNode neighbor in GetNeighbors(grid, currentNode))
-            {
-                if (!neighbor.isWalkable || closedSet.Contains(neighbor))
-                    continue;
-
-                int newMovementCostToNeighbor = currentNode.gCost + GetDistance(currentNode, neighbor);
-                if (newMovementCostToNeighbor < neighbor.gCost || !openSet.Contains(neighbor))
-                {
-                    neighbor.gCost = newMovementCostToNeighbor;
-                    neighbor.hCost = GetDistance(neighbor, targetNode);
-                    neighbor.parent = currentNode;
-
-                    if (!openSet.Contains(neighbor))
-                        openSet.Add(neighbor);
-                }
-            }
+            if (!openSet.Contains(neighbor))
+                openSet.Add(neighbor);
         }
-        return null; // No existeix cap camí possible
-    }
-
-    private List<PathNode> RetracePath(PathNode startNode, PathNode endNode)
-    {
-        List<PathNode> path = new List<PathNode>();
-        PathNode current = endNode;
-
-        while (current != startNode)
-        {
-            path.Add(current);
-            current = current.parent;
-        }
-        path.Reverse();
-        return path;
-    }
-
-    private int GetDistance(PathNode a, PathNode b)
-    {
-        int dstX = Mathf.Abs(a.gridPos.x - b.gridPos.x);
-        int dstY = Mathf.Abs(a.gridPos.y - b.gridPos.y);
-        // Cost diagonal = 14, ortogonal = 10
-        return dstX > dstY ? 14 * dstY + 10 * (dstX - dstY) : 14 * dstX + 10 * (dstY - dstX);
-    }
-
-    private List<PathNode> GetNeighbors(PathNode[,] grid, PathNode node)
-    {
-        List<PathNode> neighbors = new List<PathNode>();
-        int width = grid.GetLength(0);
-        int height = grid.GetLength(1);
-
-        for (int x = -1; x <= 1; x++)
-        {
-            for (int y = -1; y <= 1; y++)
-            {
-                if (x == 0 && y == 0) continue;
-                int checkX = node.gridPos.x + x;
-                int checkY = node.gridPos.y + y;
-
-                if (checkX >= 0 && checkX < width && checkY >= 0 && checkY < height)
-                    neighbors.Add(grid[checkX, checkY]);
-            }
-        }
-        return neighbors;
     }
 }</code></pre>
                 </div>
 
-                <!-- BOX REPTES BLOC 3 -->
+                <!-- BOX REPTES BLOC 3 (GUIAT / COMPLETA EL CERVELL) -->
                 <div class="bg-emerald-950/30 border border-emerald-500/30 rounded-2xl p-6 space-y-4">
                     <h3 class="text-xl font-bold text-emerald-300 flex items-center gap-2">
-                        <i class="fa-solid fa-code"></i> Reptes d'Aula 3: Laberints i Visualitzador A*
+                        <i class="fa-solid fa-code"></i> Repte d'Aula 3: Enginyer de Rutes Tàctiques (Pràctica Guiada)
                     </h3>
                     <div class="space-y-3 text-sm text-slate-300">
-                        <p><strong>Repte 3.1 (Graella Interactiva i Dibuix de Rutes):</strong> Construeix un generador de graella 20x20 en Unity on fent clic esquerre col·loquis o treguis murs (<code>isWalkable = false</code>) i fent clic dret fixis el destí. Dibuixa amb <code>OnDrawGizmos</code> els nodes de la <code>closedSet</code> en vermell clar, els de la <code>openSet</code> en verd i el camí final en blau.</p>
-                        <p><strong>Repte 3.2 (Terrenys amb Cost Variable):</strong> Afegeix un camp <code>movementPenalty</code> (int) a <code>PathNode</code> per simular zones de fang (cost +20) o carreteres (cost 0). Comprova com A* prefereix envoltar el fang si la volta és més barata que travessar-lo.</p>
+                        <p>
+                            <strong>Context:</strong> Estàs programant el sistema de moviment d'un joc d'estratègia per torns estil <em>XCOM</em>. L'equip tècnic ja ha programat la graella visual i el renderitzat de colors, però falta implementar la fórmula de presa de decisions perquè les unitats sàpiguen esquivar murs i evitar terrenys pantanosos.
+                        </p>
+                        <p>
+                            <strong>Tasca 1 (Implementar la Fòrmula de Decisió):</strong> A partir de la plantilla base del projecte (on els nodes de la <code>closedSet</code> es pinten en vermell, els de la <code>openSet</code> en verd i el camí final en blau), completa el mètode <code>EvaluateNeighbor()</code> calculant el <code>gCost</code>, l'heurística <code>hCost</code> i assignant el <code>parent</code> del node.
+                        </p>
+                        <p>
+                            <strong>Tasca 2 (Terrenys amb Cost Variable):</strong> Afegeix la variable <code>terrainPenalty</code> a les caselles per diferenciar <strong>Carretera</strong> (penalització <code>0</code>) de <strong>Fang</strong> (penalització <code>+25</code>). Dissenya un nivell on el camí recte travessi un pantà i comprova en temps real com la línia blava de la ruta decideix envoltar-lo per la carretera.
+                        </p>
                     </div>
                 </div>
             </section>
@@ -708,6 +720,39 @@ public class PatrolNavigator : MonoBehaviour
         }
     }
 }</code></pre>
+                </div>
+                <!-- BOX REPTES SECCIÓ 4 -->
+                <!-- PLÀNOL VISUAL DE CIRCUIT DE SEGURETAT DINÀMIC (INTEGRAT) -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-map-location-dot text-emerald-400"></i> Plànol del Repte: Circuit de Seguretat Dinàmic (NavMesh 3D)
+                    </h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        A continuació es detalla l'arquitectura d'escena que hauràs de muntar: un dron de vigilància que inicia la patrulla, canvia de ruta segons el cost d'àrea de la zona corrosiva o la porta tancada amb <em>Carving</em>, i utilitza un <em>NavMeshLink</em> per connectar desnivells.
+                    </p>
+                    <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+                        <img src="planol_dron.jpeg" alt="Plànol del Circuit de Seguretat Dinàmic NavMesh" class="w-full h-auto block">
+                        <div class="bg-slate-950 px-4 py-2.5 text-[11px] text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-t border-slate-800">
+                            <span>Visualització tàctica: Costos de NavMesh i recalculació de ruta en temps real.</span>
+                            <span class="font-mono text-emerald-400">Unity AI Navigation</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-emerald-950/30 border border-emerald-500/30 rounded-2xl p-6 space-y-4">
+                    <h3 class="text-xl font-bold text-emerald-300 flex items-center gap-2">
+                        <i class="fa-solid fa-code"></i> Repte d'Aula 4: El Circuit de Seguretat Dinàmic (NavMesh 3D)
+                    </h3>
+                    <div class="space-y-3 text-sm text-slate-300">
+                        <p>
+                            <strong>Context:</strong> Traslladem la lògica de costos i obstacles d'A* a un hangar 3D. Un dron de vigilància ha de patrullar entre dos punts esquivant un vessament corrosiu al passadís curt, una porta blindada mòbil i un desnivell entre plantes.
+                        </p>
+                        <p>
+                            <strong>Tasca 1 (Àrees de Cost — Equivalent al fang):</strong> Obre la finestra <em>AI -&gt; Navigation -&gt; Areas</em>, crea l'àrea <code>CorrosiveZone</code> amb <strong>Cost = 6</strong> i aplica-la amb un <code>NavMeshModifier</code> al passadís curt. Verifica que el <code>NavMeshAgent</code> prefereix fer la volta pel passadís llarg.
+                        </p>
+                        <p>
+                            <strong>Tasca 2 (Obstacles Dinàmics i Salts):</strong> Afegeix una porta al passadís llarg amb <code>NavMeshObstacle</code> i l'opció <strong>Carve</strong> activada; en prémer <strong>Espai</strong> per tancar-la, el dron ha de recalcular la ruta i creuar la zona corrosiva. Finalment, connecta una passarel·la elevada amb un <code>NavMeshLink</code>.
+                        </p>
+                    </div>
                 </div>
             </section>
 
