@@ -834,14 +834,21 @@ public class ChaseState : IState
 }</code></pre>
                 </div>
 
-                <!-- BOX REPTES BLOC 4 -->
+                <!-- BOX REPTES BLOC 5 (VERSIÓ SIMPLIFICADA I PROGRESSIVA) -->
                 <div class="bg-emerald-950/30 border border-emerald-500/30 rounded-2xl p-6 space-y-4">
                     <h3 class="text-xl font-bold text-emerald-300 flex items-center gap-2">
-                        <i class="fa-solid fa-code"></i> Reptes d'Aula 4: Guàrdia Tàctic amb NavMesh + FSM
+                        <i class="fa-solid fa-code"></i> Reptes d'Aula 5: El Cervell del Dron (NavMesh + Visió + FSM)
                     </h3>
                     <div class="space-y-3 text-sm text-slate-300">
-                        <p><strong>Repte 4.1 (Cicle Complet de Seguretat):</strong> Construeix un escenari 3D amb portes corredisses (<code>NavMeshObstacle</code> amb <em>Carving</em>) i zones d'alerta. Implementa una <code>StateMachine</code> per al guàrdia amb 4 estats: <code>PatrolState</code>, <code>InvestigateState</code> (quan sent un soroll o perd el jugador de vista), <code>ChaseState</code> i <code>AttackState</code>.</p>
-                        <p><strong>Repte 4.2 (Comunicació per Ràdio):</strong> Quan un guàrdia entri en <code>ChaseState</code>, emetrà un avís als companys en un radi de 15 metres perquè també canviïn el seu estat i convergeixin cap a la posició del jugador.</p>
+                        <p>
+                            <strong>Context:</strong> Continuem sobre l'escena del <em>Circuit de Seguretat Dinàmic</em>. Ara connectarem el sensor de visió de la Secció 1 amb una <code>StateMachine</code> de 3 estats perquè el dron reaccioni quan detecti l'intrús.
+                        </p>
+                        <p>
+                            <strong>Repte 5.1 (Els 3 Estats del Dron):</strong> Implementa <code>DroneAI</code> amb 3 classes d'estat (<code>IState</code>): <strong>1)</strong> <code>PatrolState</code> (recorre els waypoints a velocitat normal); <strong>2)</strong> <code>ChaseState</code> (persegueix el jugador quan el veu, adaptant la ruta si tanques la porta blindada); i <strong>3)</strong> <code>InvestigateState</code> (quan perd de vista el jugador, va a la <code>LastKnownPosition</code>, espera 2 segons i torna a patrullar).
+                        </p>
+                        <p>
+                            <strong>Repte 5.2 (Ampliació — Dron de Reforç):</strong> Col·loca un segon dron a la passarel·la elevada (prop del <code>NavMeshLink</code>). Quan el primer dron entri a <code>ChaseState</code>, crida un mètode públic del segon dron perquè baixi pel <code>NavMeshLink</code> cap a la posició del jugador.
+                        </p>
                     </div>
                 </div>
             </section>
